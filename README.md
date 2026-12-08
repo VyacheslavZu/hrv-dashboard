@@ -6,7 +6,7 @@ Built as a freelance project (June – September 2026) for a private client, a p
 
 > **Status:** prototype. Status thresholds ("Bad / Neutral / Good") are illustrative placeholders, not clinically validated values. This is not a medical device.
 
-**Live demo:** *(link will be added after GitHub Pages is enabled)*. The online version runs in demo mode on synthetic data, with no server needed.
+**Live demo: [vyacheslavzu.github.io/hrv-dashboard](https://vyacheslavzu.github.io/hrv-dashboard/)**. The online version runs in demo mode on synthetic data, with no server needed.
 
 ![Spectral strip: a clear 0.1 Hz peak during slow paced breathing, classified as "Happy"](screenshots/spectral-strip-coherent.jpg)
 
@@ -145,7 +145,7 @@ The core HRV processing code was provided by the client.
 ## Roadmap
 
 - [x] Demo mode with synthetic sample data, so the dashboard can be viewed online without the backend
-- [ ] Publish the demo on GitHub Pages
+- [x] Publish the demo on GitHub Pages
 - [x] Screenshots in this README
 - [ ] Trends / History views using stored sessions
 - [ ] Clinically reviewed status thresholds
