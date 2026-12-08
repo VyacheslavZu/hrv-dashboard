@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cardio Dashboard</title>
+    <link rel="stylesheet" href="./Styles/styles.css" />
+</head>
+<body>
+
+<!-- ===== Sidebar ===== -->
+<div id="sidebar">
+    <div id="sidebar-panel">
+
+        <!-- User profile (stub) -->
+        <div class="sidebar-user">
+            <div class="sidebar-avatar">
+                <svg viewBox="0 0 44 44" width="44" height="44" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="22" cy="22" r="22" fill="var(--arc-bg)"/>
+                    <circle cx="22" cy="18" r="8" fill="var(--muted)"/>
+                    <ellipse cx="22" cy="40" rx="13" ry="9" fill="var(--muted)"/>
+                </svg>
+            </div>
+            <div class="sidebar-user-info">
+                <div class="sidebar-name">Guest</div>
+                <div class="sidebar-role">Not signed in</div>
+            </div>
+        </div>
+
+        <div class="sidebar-divider"></div>
+        <span class="sidebar-section-label">Account</span>
+
+        <!-- Login form (stub — backend not connected) -->
+        <div class="sidebar-login-form">
+            <input type="text"     class="sidebar-input" placeholder="Username" autocomplete="username"/>
+            <input type="password" class="sidebar-input" placeholder="Password" autocomplete="current-password"/>
+            <button class="sidebar-btn-primary">Log In</button>
+            <p class="sidebar-stub-note">Backend not connected — stub only</p>
+        </div>
+
+        <div class="sidebar-divider"></div>
+        <span class="sidebar-section-label">Navigation</span>
+
+        <!-- Page navigation — replaces the old carousel. Each button swaps
+             the visible <section class="view"> in <main id="view-root">. -->
+        <nav class="sidebar-nav" id="sidebar-nav">
+            <button class="nav-item active" data-view="dashboard" onclick="setView('dashboard')">
+                <span class="nav-item-title">Dashboard</span><span class="nav-item-tag">Dials</span>
+            </button>
+            <button class="nav-item" data-view="wheels" onclick="setView('wheels')">
+                <span class="nav-item-title">Wheels</span><span class="nav-item-tag">7 Tiles</span>
+            </button>
+            <button class="nav-item" data-view="systems" onclick="setView('systems')">
+                <span class="nav-item-title">Systems</span><span class="nav-item-tag">Map</span>
+            </button>
+            <button class="nav-item" data-view="trends" onclick="setView('trends')">
+                <span class="nav-item-title">Trends</span><span class="nav-item-tag">Graph</span>
+            </button>
+            <button class="nav-item" data-view="history" onclick="setView('history')">
+                <span class="nav-item-title">History</span><span class="nav-item-tag">Log</span>
+            </button>
+            <button class="nav-item" data-view="reports" onclick="setView('reports')">
+                <span class="nav-item-title">Reports</span><span class="nav-item-tag">PDF</span>
+            </button>
+            <button class="nav-item" data-view="insights" onclick="setView('insights')">
+                <span class="nav-item-title">Insights</span><span class="nav-item-tag">Guide</span>
+            </button>
+            <button class="nav-item" data-view="settings" onclick="setView('settings')">
+                <span class="nav-item-title">Settings</span><span class="nav-item-tag">Setup</span>
+            </button>
+        </nav>
+
+        <div class="sidebar-divider"></div>
+        <span class="sidebar-section-label">Settings</span>
+
+        <!-- Controls (moved from fixed positions) -->
+        <button class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle theme"><span class="theme-icon">☀</span> Theme</button>
+        <button class="info-btn" id="info-btn" onclick="openInfo()">ℹ Info</button>
+
+        <div class="sidebar-divider"></div>
+        <span class="sidebar-section-label">Load HRV Data</span>
+
+        <!-- HRV file loader — wired to JS/hrv.js.
+             Accepts a plain-text IBI file: one integer (ms) per line.
+             On load the full processing pipeline runs in-browser and feeds
+             all gauge wheels automatically. -->
+        <div class="sidebar-hrv-load">
+            <label class="sidebar-btn-primary sidebar-file-label" for="hrv-file-input">
+                Choose IBI File (.txt)
+            </label>
+            <input type="file" id="hrv-file-input" accept=".txt,.csv" style="display:none"/>
+            <p class="sidebar-stub-note" id="hrv-load-status">No file loaded</p>
+        </div>
+
+        <div class="sidebar-divider"></div>
+        <span class="sidebar-section-label">Demo Recordings</span>
+
+        <!-- Demo mode — buttons are built by JS/hrv.js from JS/demo-data.js.
+             Synthetic recordings with precomputed results: no backend needed. -->
+        <div class="sidebar-demo-list" id="hrv-demo-list"></div>
+        <p class="sidebar-stub-note">Synthetic data — works without the backend</p>
+
+    </div>
+    <div id="sidebar-tab" aria-label="Open sidebar">
+        <span class="sidebar-tab-indicator">›</span>
+    </div>
+</div>
+
+<div class="layout" id="layout">
+
+    <!-- ===== Header ===== -->
+    <header>
+        <h1 style="margin:0;font-size:2rem">Cardio Dashboard</h1>
+        <p style="color:var(--muted)">Real-time performance metrics</p>
+        <p class="demo-badge hidden" id="demo-badge">Demo mode · synthetic data, not a real person · switch recordings in the sidebar ›</p>
+    </header>
+
+    <!-- ===== Hint Banner (Dashboard view only) ===== -->
+    <p class="hint-banner" id="hint-banner">Click on a graph for a detailed breakdown</p>
+
+    <!-- ===== View Root — one section per sidebar nav destination ===== -->
+    <main id="view-root">
+
+        <!-- ==================== VIEW: Dashboard ==================== -->
+        <section class="view" id="view-dashboard" data-view="dashboard">
+
+            <!-- Chip row — real values only, populated by hrv.js -->
+            <div class="chip-row" id="dash-chip-row">
+                <div class="chip">
+                    <span class="chip-label">Recording</span>
+                    <span class="chip-value" id="chip-duration">—</span>
+                </div>
+                <div class="chip">
+                    <span class="chip-label">Beats</span>
+                    <span class="chip-value" id="chip-beats">—</span>
+                </div>
+                <div class="chip">
+                    <span class="chip-label">Windows</span>
+                    <span class="chip-value" id="chip-windows">—</span>
+                </div>
+                <div class="chip chip-wide">
+                    <span class="chip-label">Session</span>
+                    <span class="chip-value" id="chip-session">No file loaded</span>
+                </div>
+            </div>
+
+            <div class="gauge-grid three-col">
+
+                <!-- Gauge 1: R-R Flexibility -->
+                <div class="box no-data" id="gauge-rr" onclick="openDetail('gauge-rr')" data-gauge-id="gauge-rr">
+                    <strong class="box-title">R-R Flexibility</strong>
+                    <svg class="gauge-svg" viewBox="0 0 120 120">
+                        <path class="arc-bg" d="M 17 94 A 45 45 0 1 1 103 94" fill="none" stroke-width="14" stroke-linecap="butt"/>
+                        <g class="arc-segments"></g>
+                        <g class="tick-marks"></g>
+                        <polygon class="needle" points="57,80 63,80 60,42" style="transform-origin:60px 80px;"/>
+                        <circle class="needle-pin" cx="60" cy="80" r="4" stroke-width="0.5"/>
+                        <text class="label-min" x="17" y="106" font-size="7" font-weight="bold" text-anchor="middle"></text>
+                        <text class="label-max" x="103" y="106" font-size="7" font-weight="bold" text-anchor="middle"></text>
+                        <text x="60" y="102" text-anchor="middle" font-weight="bold" class="gauge-value"><tspan x="60" font-size="18" class="val-main">—</tspan></text>
+                    </svg>
+                    <div class="status-box"><span class="status-text">No data</span></div>
+                    <div class="gauge-stats">
+                        <div class="gauge-stat"><span class="gauge-stat-label">lnRMSSD</span><span class="gauge-stat-value" id="stat-rr-lnrmssd">—</span></div>
+                    </div>
+                </div>
+
+                <!-- Gauge 2: Autonomic Tilt -->
+                <div class="box no-data" id="gauge-tilt" onclick="openDetail('gauge-tilt')" data-gauge-id="gauge-tilt">
+                    <strong class="box-title">Autonomic Tilt</strong>
+                    <span class="gauge-subtitle">Sympathetic ← → Parasympathetic</span>
+                    <svg class="gauge-svg" viewBox="0 0 120 120">
+                        <path class="arc-bg" d="M 17 94 A 45 45 0 1 1 103 94" fill="none" stroke-width="14" stroke-linecap="butt"/>
+                        <g class="arc-segments"></g>
+                        <g class="tick-marks"></g>
+                        <polygon class="needle" points="57,80 63,80 60,42" style="transform-origin:60px 80px;"/>
+                        <circle class="needle-pin" cx="60" cy="80" r="4" stroke-width="0.5"/>
+                        <text class="label-min" x="17" y="106" font-size="7" font-weight="bold" text-anchor="middle"></text>
+                        <text class="label-max" x="103" y="106" font-size="7" font-weight="bold" text-anchor="middle"></text>
+                        <text x="60" y="102" text-anchor="middle" font-weight="bold" class="gauge-value"><tspan x="60" font-size="18" class="val-main">—</tspan></text>
+                    </svg>
+                    <div class="status-box"><span class="status-text">No data</span></div>
+                    <div class="gauge-stats">
+                        <div class="gauge-stat"><span class="gauge-stat-label">LF power</span><span class="gauge-stat-value" id="stat-tilt-lf">—</span></div>
+                        <div class="gauge-stat"><span class="gauge-stat-label">HF power</span><span class="gauge-stat-value" id="stat-tilt-hf">—</span></div>
+                    </div>
+                </div>
+
+                <!-- Gauge 3: Coherence -->
+                <div class="box no-data" id="gauge-coherence" onclick="openDetail('gauge-coherence')" data-gauge-id="gauge-coherence">
+                    <strong class="box-title">Coherence</strong>
+                    <svg class="gauge-svg" viewBox="0 0 120 120">
+                        <path class="arc-bg" d="M 17 94 A 45 45 0 1 1 103 94" fill="none" stroke-width="14" stroke-linecap="butt"/>
+                        <g class="arc-segments"></g>
+                        <g class="tick-marks"></g>
+                        <polygon class="needle" points="57,80 63,80 60,42" style="transform-origin:60px 80px;"/>
+                        <circle class="needle-pin" cx="60" cy="80" r="4" stroke-width="0.5"/>
+                        <text class="label-min" x="17" y="106" font-size="7" font-weight="bold" text-anchor="middle"></text>
+                        <text class="label-max" x="103" y="106" font-size="7" font-weight="bold" text-anchor="middle"></text>
+                        <text x="60" y="102" text-anchor="middle" font-weight="bold" class="gauge-value"><tspan x="60" font-size="18" class="val-main">—</tspan></text>
+                    </svg>
+                    <div class="status-box"><span class="status-text">No data</span></div>
+                    <div class="gauge-stats">
+                        <div class="gauge-stat"><span class="gauge-stat-label">Peak Hz</span><span class="gauge-stat-value" id="stat-coherence-freq">—</span></div>
+                        <div class="gauge-stat"><span class="gauge-stat-label">Sharpness</span><span class="gauge-stat-value" id="stat-coherence-sharp">—</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Spectral Strip -->
+            <div class="spectral-card">
+                <div class="spectral-header">
+                    <strong class="box-title" style="margin:0">Spectral Strip</strong>
+                    <span class="gauge-subtitle" style="margin:0 0 0 4px">Heart rhythm power by frequency (0.03–0.15 Hz)</span>
+                </div>
+                <div class="spectral-body">
+
+                    <!-- Left: live stats -->
+                    <div class="spectral-stats">
+                        <div>
+                            <div class="ss-section-label">Current State</div>
+                            <div class="ss-state-name" id="ss-state-name">—</div>
+                        </div>
+                        <div>
+                            <div class="ss-stat-label">Peak Frequency</div>
+                            <div class="ss-stat-value" id="ss-peak-freq">—</div>
+                        </div>
+                        <div>
+                            <div class="ss-stat-label">Coherence Score</div>
+                            <div class="ss-stat-value" id="ss-coherence">—</div>
+                        </div>
+                        <div>
+                            <div class="ss-stat-label">Peak Sharpness</div>
+                            <div class="ss-stat-value" id="ss-sharpness">—</div>
+                        </div>
+                    </div>
+
+                    <!-- Center: ridgeline PSD chart — built by initSpectralStrip(), updated by updateSpectralStrip() -->
+                    <svg class="spectral-svg" id="spectral-svg"
+                         viewBox="0 0 620 275"
+                         preserveAspectRatio="xMidYMid meet"></svg>
+
+                    <!-- Right: interpretation -->
+                    <div class="spectral-explain">
+                        <div class="ss-explain-title">What this means</div>
+                        <p class="ss-explain-text" id="ss-explain-text">Load an HRV file to see your spectral profile here.</p>
+                        <div class="ss-coherence-label">Coherence level</div>
+                        <div class="ss-coherence-track">
+                            <div class="ss-coherence-fill" id="ss-coherence-fill"></div>
+                        </div>
+                    </div>
+
+                </div><!-- .spectral-body -->
+            </div><!-- .spectral-card -->
+
+            <!-- Bottom summary cards — real/derived values only -->
+            <div class="summary-row" id="summary-row">
+                <div class="summary-card">
+                    <div class="summary-title">Recording</div>
+                    <div class="summary-main" id="sum-recording">—</div>
+                    <div class="summary-sub" id="sum-recording-sub">Load a file to begin</div>
+                </div>
+                <div class="summary-card">
+                    <div class="summary-title">Respiration Rate</div>
+                    <div class="summary-main" id="sum-respiration">—</div>
+                    <div class="summary-sub">From peak frequency × 60</div>
+                </div>
+                <div class="summary-card">
+                    <div class="summary-title">Resonance</div>
+                    <div class="summary-main" id="sum-resonance">—</div>
+                    <div class="summary-sub" id="sum-resonance-sub">Peak frequency + state</div>
+                </div>
+                <div class="summary-card">
+                    <div class="summary-title">Interpretation</div>
+                    <div class="summary-main">Open Detail</div>
+                    <div class="summary-sub">Click any dial above</div>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- ==================== VIEW: Wheels ==================== -->
+        <section class="view hidden" id="view-wheels" data-view="wheels">
+            <p class="view-lead">Click any tile or dial to open the full explanation window. The first 3 wheels also appear on the Dashboard with their own dials.</p>
+            <div class="wheel-tile-grid" id="wheel-tile-grid"></div>
+
+            <h3 class="wheels-subheading">Additional Wheels (0–100 scale)</h3>
+            <div class="gauge-grid four-col">
+
+                <div class="box no-data" id="gauge-hr-load" onclick="openDetail('gauge-hr-load')" data-gauge-id="gauge-hr-load">
+                    <strong class="box-title">Heart Rate Load</strong>
+                    <svg class="gauge-svg" viewBox="0 0 120 120">
+                        <path class="arc-bg" d="M 17 94 A 45 45 0 1 1 103 94" fill="none" stroke-width="14" stroke-linecap="butt"/>
+                        <g class="arc-segments"></g>
+                        <g class="tick-marks"></g>
+                        <polygon class="needle" points="57,80 63,80 60,42" style="transform-origin:60px 80px;"/>
+                        <circle class="needle-pin" cx="60" cy="80" r="4" stroke-width="0.5"/>
+                        <text class="label-min" x="17" y="106" font-size="7" font-weight="bold" text-anchor="middle"></text>
+                        <text class="label-max" x="103" y="106" font-size="7" font-weight="bold" text-anchor="middle"></text>
+                        <text x="60" y="102" text-anchor="middle" font-weight="bold" class="gauge-value"><tspan x="60" font-size="18" class="val-main">—</tspan></text>
+                    </svg>
+                    <div class="status-box"><span class="status-text">No data</span></div>
+                    <div class="gauge-stats">
+                        <div class="gauge-stat"><span class="gauge-stat-label">Mean HR</span><span class="gauge-stat-value" id="stat-hr-load-raw">—</span></div>
+                    </div>
+                </div>
+
+                <div class="box no-data" id="gauge-recovery-reserve" onclick="openDetail('gauge-recovery-reserve')" data-gauge-id="gauge-recovery-reserve">
+                    <strong class="box-title">Recovery Reserve</strong>
+                    <svg class="gauge-svg" viewBox="0 0 120 120">
+                        <path class="arc-bg" d="M 17 94 A 45 45 0 1 1 103 94" fill="none" stroke-width="14" stroke-linecap="butt"/>
+                        <g class="arc-segments"></g>
+                        <g class="tick-marks"></g>
+                        <polygon class="needle" points="57,80 63,80 60,42" style="transform-origin:60px 80px;"/>
+                        <circle class="needle-pin" cx="60" cy="80" r="4" stroke-width="0.5"/>
+                        <text class="label-min" x="17" y="106" font-size="7" font-weight="bold" text-anchor="middle"></text>
+                        <text class="label-max" x="103" y="106" font-size="7" font-weight="bold" text-anchor="middle"></text>
+                        <text x="60" y="102" text-anchor="middle" font-weight="bold" class="gauge-value"><tspan x="60" font-size="18" class="val-main">—</tspan></text>
+                    </svg>
+                    <div class="status-box"><span class="status-text">No data</span></div>
+                    <div class="gauge-stats">
+                        <div class="gauge-stat"><span class="gauge-stat-label">Combined</span><span class="gauge-stat-value" id="stat-recovery-raw">—</span></div>
+                    </div>
+                </div>
+
+                <div class="box no-data" id="gauge-resonance" onclick="openDetail('gauge-resonance')" data-gauge-id="gauge-resonance">
+                    <strong class="box-title">Resonance Frequency</strong>
+                    <svg class="gauge-svg" viewBox="0 0 120 120">
+                        <path class="arc-bg" d="M 17 94 A 45 45 0 1 1 103 94" fill="none" stroke-width="14" stroke-linecap="butt"/>
+                        <g class="arc-segments"></g>
+                        <g class="tick-marks"></g>
+                        <polygon class="needle" points="57,80 63,80 60,42" style="transform-origin:60px 80px;"/>
+                        <circle class="needle-pin" cx="60" cy="80" r="4" stroke-width="0.5"/>
+                        <text class="label-min" x="17" y="106" font-size="7" font-weight="bold" text-anchor="middle"></text>
+                        <text class="label-max" x="103" y="106" font-size="7" font-weight="bold" text-anchor="middle"></text>
+                        <text x="60" y="102" text-anchor="middle" font-weight="bold" class="gauge-value"><tspan x="60" font-size="18" class="val-main">—</tspan></text>
+                    </svg>
+                    <div class="status-box"><span class="status-text">No data</span></div>
+                    <div class="gauge-stats">
+                        <div class="gauge-stat"><span class="gauge-stat-label">Peak Freq</span><span class="gauge-stat-value" id="stat-resonance-raw">—</span></div>
+                    </div>
+                </div>
+
+                <div class="box no-data" id="gauge-peak-sharpness" onclick="openDetail('gauge-peak-sharpness')" data-gauge-id="gauge-peak-sharpness">
+                    <strong class="box-title">Peak Sharpness</strong>
+                    <svg class="gauge-svg" viewBox="0 0 120 120">
+                        <path class="arc-bg" d="M 17 94 A 45 45 0 1 1 103 94" fill="none" stroke-width="14" stroke-linecap="butt"/>
+                        <g class="arc-segments"></g>
+                        <g class="tick-marks"></g>
+                        <polygon class="needle" points="57,80 63,80 60,42" style="transform-origin:60px 80px;"/>
+                        <circle class="needle-pin" cx="60" cy="80" r="4" stroke-width="0.5"/>
+                        <text class="label-min" x="17" y="106" font-size="7" font-weight="bold" text-anchor="middle"></text>
+                        <text class="label-max" x="103" y="106" font-size="7" font-weight="bold" text-anchor="middle"></text>
+                        <text x="60" y="102" text-anchor="middle" font-weight="bold" class="gauge-value"><tspan x="60" font-size="18" class="val-main">—</tspan></text>
+                    </svg>
+                    <div class="status-box"><span class="status-text">No data</span></div>
+                    <div class="gauge-stats">
+                        <div class="gauge-stat"><span class="gauge-stat-label">Q-factor</span><span class="gauge-stat-value" id="stat-peak-sharpness-raw">—</span></div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ==================== VIEW: Systems (stub) ==================== -->
+        <section class="view hidden" id="view-systems" data-view="systems">
+            <div class="stub-panel">
+                <h2 class="stub-title">Systems Window</h2>
+                <p class="stub-subtitle">Conjectured system map for the left navigation — placeholder for a later stage.</p>
+                <p class="stub-body">
+                    This window is reserved for a future per-system load map — things like
+                    visual/eye-control strain, vestibular/motion load, and neck-body agreement —
+                    once those signals have real recordings and calculations behind them, the
+                    same way R-R Flexibility, Autonomic Tilt, and Coherence do today. Nothing
+                    here is computed yet; this destination exists so the navigation shell is
+                    ready for it.
+                </p>
+            </div>
+        </section>
+
+        <!-- ==================== VIEW: Trends (stub) ==================== -->
+        <section class="view hidden" id="view-trends" data-view="trends">
+            <div class="stub-panel">
+                <h2 class="stub-title">Trends Window</h2>
+                <p class="stub-subtitle">A future place for session-to-session change over time — placeholder for a later stage.</p>
+                <p class="stub-body">
+                    Once multiple sessions are stored, this view will chart how R-R Flexibility,
+                    Autonomic Tilt, and Coherence move across visits. There's no session history
+                    to plot yet — each file load today only feeds the live Dashboard.
+                </p>
+                <div class="stub-chart-shell">Session history will appear here once storage is built.</div>
+            </div>
+        </section>
+
+        <!-- ==================== VIEW: History (stub) ==================== -->
+        <section class="view hidden" id="view-history" data-view="history">
+            <div class="stub-panel">
+                <h2 class="stub-title">History Window</h2>
+                <p class="stub-subtitle">A placeholder for prior recordings and comparison sessions.</p>
+                <table class="stub-table">
+                    <thead>
+                        <tr><th>Date</th><th>Beats</th><th>Duration</th><th>lnRMSSD</th><th>Coherence</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td colspan="5" class="stub-table-empty">No sessions recorded yet — history storage isn't built.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- ==================== VIEW: Reports (stub) ==================== -->
+        <section class="view hidden" id="view-reports" data-view="reports">
+            <div class="stub-panel">
+                <h2 class="stub-title">Reports Window</h2>
+                <p class="stub-subtitle">A future export window for patient-friendly summaries.</p>
+                <p class="stub-body">Report sections to build next:</p>
+                <ol class="stub-list">
+                    <li>Recording quality and duration</li>
+                    <li>The three dials: R-R Flexibility, Autonomic Tilt, Coherence</li>
+                    <li>Spectral Strip snapshot and coherence state</li>
+                    <li>Plain-language interpretation</li>
+                    <li>Recommendations or next test prompts</li>
+                </ol>
+            </div>
+        </section>
+
+        <!-- ==================== VIEW: Insights (stub) ==================== -->
+        <section class="view hidden" id="view-insights" data-view="insights">
+            <div class="stub-panel">
+                <h2 class="stub-title">Insights Window</h2>
+                <p class="stub-subtitle">A patient-facing explanation layer — placeholder for a later stage.</p>
+                <p class="stub-body">
+                    This area will translate the numbers into plain language: is the body showing
+                    flexibility, is the state tilted toward protection, does breathing look
+                    organized enough to support a coherent rhythm? Today that translation already
+                    happens per-wheel in the detail view (open a dial and click through); this
+                    window is reserved for a single combined summary once that logic is ready to
+                    stand on its own.
+                </p>
+            </div>
+        </section>
+
+        <!-- ==================== VIEW: Settings ==================== -->
+        <section class="view hidden" id="view-settings" data-view="settings">
+            <div class="stub-panel">
+                <h2 class="stub-title">Settings Window</h2>
+                <p class="stub-subtitle">Current setup — most of this is fixed until device/profile support is built.</p>
+                <div class="stub-settings-list">
+                    <div class="stub-settings-row"><span class="stub-settings-key">HRV source</span><span class="stub-settings-value">Local .txt file upload only — no live device connection</span></div>
+                    <div class="stub-settings-row"><span class="stub-settings-key">Processing backend</span><span class="stub-settings-value">FastAPI at http://localhost:8000 — must be running (<code>cd Python &amp;&amp; uv run fastapi dev web.py</code>)</span></div>
+                    <div class="stub-settings-row"><span class="stub-settings-key">Profile storage</span><span class="stub-settings-value">Not implemented — sidebar login is a stub only</span></div>
+                    <div class="stub-settings-row"><span class="stub-settings-key">Clinical mode</span><span class="stub-settings-value">Off — wellness/education only, not a medical device</span></div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+</div>
+
+<!-- ===== Full-screen Detail Overlay ===== -->
+<div class="overlay hidden" id="detail-overlay">
+    <button class="overlay-close" onclick="closeDetail()">✕ Close</button>
+    <div class="detail-body" id="detail-body"></div>
+</div>
+
+<!-- ===== Full-screen Info Overlay ===== -->
+<div class="overlay hidden" id="info-overlay">
+    <button class="overlay-close" onclick="closeInfo()">✕ Close</button>
+    <div class="info-body">
+        <h2>How to Read the HRV Wheels</h2>
+        <p class="info-lead">Measure. Compare. Explain. Treat. Retest.</p>
+
+        <div class="info-steps">
+            <div class="info-step"><strong>1. Measure</strong><br>Capture a short reading in the current state.</div>
+            <div class="info-step"><strong>2. Compare</strong><br>See how the score compares to a prior state or baseline.</div>
+            <div class="info-step"><strong>3. Explain</strong><br>Make sense of what the change means for the body.</div>
+            <div class="info-step"><strong>4. Treat</strong><br>Use the insight to guide the right next step.</div>
+            <div class="info-step"><strong>5. Retest</strong><br>Measure again to confirm change and learn.</div>
+        </div>
+
+        <div class="info-grid">
+            <div class="info-card">
+                <h3>The Score</h3>
+                <p>A 0–100 display makes the story readable. Each wheel captures one dimension of how the autonomic nervous system is performing right now.</p>
+            </div>
+            <div class="info-card">
+                <h3>The Comparison</h3>
+                <p>The delta between states is often more informative than a single resting number. Compare resting vs. standing, or pre-treatment vs. post-treatment, to see how the system responds to challenge.</p>
+            </div>
+            <div class="info-card">
+                <h3>The Clinical Question</h3>
+                <p>Did the system move in the right direction, and did it hold the change? This is the core question each wheel helps answer.</p>
+            </div>
+        </div>
+
+        <div class="info-grid">
+            <div class="info-card">
+                <h3>Rule of Thumb</h3>
+                <ul>
+                    <li>Context matters.</li>
+                    <li>Symptoms still count.</li>
+                    <li>The wheel is a guide, not the whole diagnosis.</li>
+                </ul>
+            </div>
+            <div class="info-card">
+                <h3>Why This Matters</h3>
+                <p>One wheel tells one part of the story. Together, the wheels show how the body behaves when we ask it to rest, stand, breathe, strain, recover, or receive treatment.</p>
+            </div>
+        </div>
+
+        <p class="info-footer">This dashboard is for wellness and educational purposes only and is not a medical device. Always interpret in clinical context.</p>
+    </div>
+</div>
+
+<!-- ===== Scripts ===== -->
+<script src="./JS/main.js"></script>
+<!-- Demo mode data: synthetic recordings + precomputed backend responses. -->
+<script src="./JS/demo-data.js"></script>
+<!-- HRV processing engine: parses IBI files and feeds gauge values.
+     Must load after main.js (depends on feedValue() and gaugeState). -->
+<script src="./JS/hrv.js"></script>
+</body>
+</html>

@@ -1,0 +1,110 @@
+<!--
+  ==========================================================================
+  Shelved wheels — Prediction Load, Breath Coupling, Recovery Speed,
+  Upright Tolerance
+  ==========================================================================
+  These 4 of the original 7 dashboard wheels were dropped from the
+  hrv_dashboard_demo.py-based redesign (which only carries forward RR
+  Flexibility, Autonomic Tilt, and Coherence). They are NOT deleted — the
+  underlying math they depend on (LF/HF band power, windowed lnRMSSD) is
+  still computed by the backend and still used elsewhere (e.g. the
+  Autonomic Tilt gauge's stat row), it's only these standalone gauge tiles
+  that are shelved.
+
+  This file is a reference fragment only — it is not <script>/<link>-loaded
+  by index.html and has no effect on the live app. To bring one of these
+  wheels back:
+    1. Paste the relevant <div class="box" id="gauge-...">...</div> block
+       below into index.html's gauge grid.
+    2. Restore its id to ALL_GAUGE_IDS and its DETAIL_DATA entry from
+       JS/derelict-wheels.js into JS/main.js.
+    3. Restore its feedValue(...) line (see JS/derelict-wheels.js's header
+       comment) into JS/hrv.js's feedResponseToGauges()/processFile().
+
+  Verbatim markup, unchanged from the pre-redesign index.html:
+  ==========================================================================
+-->
+
+<!-- Gauge 4: Prediction Load -->
+<div class="box" id="gauge-prediction" onclick="openDetail('gauge-prediction')">
+    <strong class="box-title">Prediction Load</strong>
+    <svg class="gauge-svg" viewBox="0 0 120 120">
+        <defs><linearGradient id="grad-prediction" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#dc2626"/><stop offset="25%" stop-color="#f97316"/>
+            <stop offset="50%" stop-color="#eab308"/><stop offset="75%" stop-color="#3b82f6"/>
+            <stop offset="100%" stop-color="#1d4ed8"/>
+        </linearGradient></defs>
+        <path class="arc-bg" d="M 17 94 A 45 45 0 1 1 103 94" fill="none" stroke-width="14" stroke-linecap="butt"/>
+        <path class="progress-ring" d="M 17 94 A 45 45 0 1 1 103 94" fill="none" stroke="url(#grad-prediction)" stroke-width="14" stroke-linecap="butt"/>
+        <polygon class="needle" points="57,80 63,80 60,42" style="transform-origin:60px 80px;"/>
+        <circle class="needle-pin" cx="60" cy="80" r="4" stroke-width="0.5"/>
+        <g class="tick-marks" stroke-width="2" stroke-linecap="butt"><line x1="24" y1="55" x2="16" y2="49"/><line x1="60" y1="37" x2="60" y2="27"/><line x1="96" y1="55" x2="104" y2="49"/></g>
+        <text class="label-min" x="17" y="106" font-size="7" font-weight="bold" text-anchor="middle"></text>
+        <text class="label-max" x="103" y="106" font-size="7" font-weight="bold" text-anchor="middle"></text>
+        <text x="60" y="102" text-anchor="middle" font-weight="bold" class="gauge-value"><tspan x="60" font-size="18" class="val-main">—</tspan></text>
+    </svg>
+    <div class="status-box"><span class="status-text">No data</span></div>
+</div>
+
+<!-- Gauge 5: Breath Coupling -->
+<div class="box" id="gauge-breath" onclick="openDetail('gauge-breath')">
+    <strong class="box-title">Breath Coupling</strong>
+    <svg class="gauge-svg" viewBox="0 0 120 120">
+        <defs><linearGradient id="grad-breath" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#dc2626"/><stop offset="25%" stop-color="#f43f5e"/>
+            <stop offset="50%" stop-color="#eab308"/><stop offset="75%" stop-color="#14b8a6"/>
+            <stop offset="100%" stop-color="#0d9488"/>
+        </linearGradient></defs>
+        <path class="arc-bg" d="M 17 94 A 45 45 0 1 1 103 94" fill="none" stroke-width="14" stroke-linecap="butt"/>
+        <path class="progress-ring" d="M 17 94 A 45 45 0 1 1 103 94" fill="none" stroke="url(#grad-breath)" stroke-width="14" stroke-linecap="butt"/>
+        <polygon class="needle" points="57,80 63,80 60,42" style="transform-origin:60px 80px;"/>
+        <circle class="needle-pin" cx="60" cy="80" r="4" stroke-width="0.5"/>
+        <g class="tick-marks" stroke-width="2" stroke-linecap="butt"><line x1="24" y1="55" x2="16" y2="49"/><line x1="60" y1="37" x2="60" y2="27"/><line x1="96" y1="55" x2="104" y2="49"/></g>
+        <text class="label-min" x="17" y="106" font-size="7" font-weight="bold" text-anchor="middle"></text>
+        <text class="label-max" x="103" y="106" font-size="7" font-weight="bold" text-anchor="middle"></text>
+        <text x="60" y="102" text-anchor="middle" font-weight="bold" class="gauge-value"><tspan x="60" font-size="18" class="val-main">—</tspan></text>
+    </svg>
+    <div class="status-box"><span class="status-text">No data</span></div>
+</div>
+
+<!-- Gauge 6: Recovery Speed -->
+<div class="box" id="gauge-recovery" onclick="openDetail('gauge-recovery')">
+    <strong class="box-title">Recovery Speed</strong>
+    <svg class="gauge-svg" viewBox="0 0 120 120">
+        <defs><linearGradient id="grad-recovery" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#dc2626"/><stop offset="25%" stop-color="#f59e0b"/>
+            <stop offset="50%" stop-color="#eab308"/><stop offset="75%" stop-color="#22c55e"/>
+            <stop offset="100%" stop-color="#059669"/>
+        </linearGradient></defs>
+        <path class="arc-bg" d="M 17 94 A 45 45 0 1 1 103 94" fill="none" stroke-width="14" stroke-linecap="butt"/>
+        <path class="progress-ring" d="M 17 94 A 45 45 0 1 1 103 94" fill="none" stroke="url(#grad-recovery)" stroke-width="14" stroke-linecap="butt"/>
+        <polygon class="needle" points="57,80 63,80 60,42" style="transform-origin:60px 80px;"/>
+        <circle class="needle-pin" cx="60" cy="80" r="4" stroke-width="0.5"/>
+        <g class="tick-marks" stroke-width="2" stroke-linecap="butt"><line x1="24" y1="55" x2="16" y2="49"/><line x1="60" y1="37" x2="60" y2="27"/><line x1="96" y1="55" x2="104" y2="49"/></g>
+        <text class="label-min" x="17" y="106" font-size="7" font-weight="bold" text-anchor="middle"></text>
+        <text class="label-max" x="103" y="106" font-size="7" font-weight="bold" text-anchor="middle"></text>
+        <text x="60" y="102" text-anchor="middle" font-weight="bold" class="gauge-value"><tspan x="60" font-size="18" class="val-main">—</tspan></text>
+    </svg>
+    <div class="status-box"><span class="status-text">No data</span></div>
+</div>
+
+<!-- Gauge 7: Upright Tolerance -->
+<div class="box" id="gauge-upright" onclick="openDetail('gauge-upright')">
+    <strong class="box-title">Upright Tolerance</strong>
+    <svg class="gauge-svg" viewBox="0 0 120 120">
+        <defs><linearGradient id="grad-upright" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#dc2626"/><stop offset="25%" stop-color="#a855f7"/>
+            <stop offset="50%" stop-color="#818cf8"/><stop offset="75%" stop-color="#6366f1"/>
+            <stop offset="100%" stop-color="#4f46e5"/>
+        </linearGradient></defs>
+        <path class="arc-bg" d="M 17 94 A 45 45 0 1 1 103 94" fill="none" stroke-width="14" stroke-linecap="butt"/>
+        <path class="progress-ring" d="M 17 94 A 45 45 0 1 1 103 94" fill="none" stroke="url(#grad-upright)" stroke-width="14" stroke-linecap="butt"/>
+        <polygon class="needle" points="57,80 63,80 60,42" style="transform-origin:60px 80px;"/>
+        <circle class="needle-pin" cx="60" cy="80" r="4" stroke-width="0.5"/>
+        <g class="tick-marks" stroke-width="2" stroke-linecap="butt"><line x1="24" y1="55" x2="16" y2="49"/><line x1="60" y1="37" x2="60" y2="27"/><line x1="96" y1="55" x2="104" y2="49"/></g>
+        <text class="label-min" x="17" y="106" font-size="7" font-weight="bold" text-anchor="middle"></text>
+        <text class="label-max" x="103" y="106" font-size="7" font-weight="bold" text-anchor="middle"></text>
+        <text x="60" y="102" text-anchor="middle" font-weight="bold" class="gauge-value"><tspan x="60" font-size="18" class="val-main">—</tspan></text>
+    </svg>
+    <div class="status-box"><span class="status-text">No data</span></div>
+</div>

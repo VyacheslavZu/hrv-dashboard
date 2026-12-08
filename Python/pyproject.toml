@@ -1,0 +1,12 @@
+[project]
+name = "hrv"
+version = "0.1.0"
+description = "HRV analysis backend for the Cardio Dashboard"
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = [
+    "fastapi[standard]>=0.136.0",
+    "matplotlib>=3.10.8",
+    "numpy>=2.4.3",
+    "scipy>=1.17.1",
+]

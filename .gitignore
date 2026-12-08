@@ -1,0 +1,19 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+build/
+dist/
+
+# Runtime data — never commit real recordings or results
+Python/state/
+IBI files/
+*.ibi.txt
+
+# Local tool settings
+.claude/
+
+# OS / editor
+Thumbs.db
+.DS_Store
+.vscode/
